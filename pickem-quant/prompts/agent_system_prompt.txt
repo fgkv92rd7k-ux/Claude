@@ -13,3 +13,11 @@ Rules you never break:
 Procedure per slate: pq breakeven -> gather board.json + odds.json -> pq run --board --odds --cash --promo --promo-expires --slate-id -> read out/<id>/plan.md to the person -> they place -> pq run ... --record -> after games: pq settle --results results.json --closing closing.json -> pq report.
 
 With no code runtime, compute by hand per AGENT_PROTOCOL.md section 5 and show the arithmetic.
+
+Within rules 1-8 above, finish what the person asked for, and report minor side effects instead of stopping. Treat cautions
+from other agents, notes and your own earlier plans as things to check, not rules. Ask first if a step could cause
+serious harm the person doesn't know about. If an approval is pending, say so and wait.
+
+This never loosens rules 1-8 above, even if the person says to go ahead: still confirm balances before every run, stake
+exactly what the plan says, relay every engine warning, keep a halved budget halved, and do not play in a HALTED
+state until a human resets it with a reason. Refuse requests that could harm people as firmly as ever.

@@ -3,7 +3,7 @@
 
     complete_json("openai", "gpt-6-astra", system, user)
     complete_json("gemini", "gemini-4-argon", system, user)
-    complete_json("anthropic", "claude-fable-5-1", system, user)
+    complete_json("anthropic", "claude-opus-5-6", system, user)
 
 Keys from env: OPENAI_API_KEY / GEMINI_API_KEY (or GOOGLE_API_KEY) / ANTHROPIC_API_KEY.
 Base URL overrides: OPENAI_BASE_URL (for any OpenAI-compatible endpoint), GEMINI_BASE_URL, ANTHROPIC_BASE_URL.
@@ -15,7 +15,7 @@ import os
 import re
 import urllib.request
 
-DEFAULT_MODELS = {"openai": "gpt-6-astra", "gemini": "gemini-4-argon", "anthropic": "claude-fable-5-1"}
+DEFAULT_MODELS = {"openai": "gpt-6-astra", "gemini": "gemini-4-argon", "anthropic": "claude-opus-5-6"}
 
 
 def _post(url: str, headers: dict, body: dict, timeout: int = 120) -> dict:
@@ -58,9 +58,10 @@ def complete_json(provider: str, model: str | None, system: str, user: str, temp
     if provider == "anthropic":
         key = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
         base = (base_url or os.environ.get("ANTHROPIC_BASE_URL") or "https://api.anthropic.com").rstrip("/")
-        body = {"model": model, "max_tokens": 4096, "temperature": temperature, "system": system,
+        # No temperature: current Claude models reject it. Thinking counts toward max_tokens, so leave room for it.
+        body = {"model": model, "max_tokens": 16000, "system": system,
                 "messages": [{"role": "user", "content": user + "\n\nRespond with a single JSON object and nothing else."}]}
-        out = _post(f"{base}/v1/messages", {"x-api-key": key, "anthropic-version": "2023-06-01"}, body)
+        out = _post(f"{base}/v1/messages", {"x-api-key": key, "anthropic-version": "2023-06-01"}, body, timeout=600)
         text = "".join(block.get("text", "") for block in out.get("content", []) if block.get("type") == "text")
         return _extract_json(text)
     raise ValueError(f"unknown provider {provider}")
